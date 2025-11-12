@@ -1,0 +1,235 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Enforces ownership for user documents.
+     * @path /users/{userId}
+     * @allow (create) User with ID 'user123' creates their own profile.
+     * @deny (create) User with ID 'user123' tries to create a profile for 'user456'.
+     * @principle Enforces document ownership and self-creation.
+     */
+    match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    /**
+     * @description Enforces ownership for directories under a user.
+     * @path /users/{userId}/directories/{directoryId}
+     * @allow (create) User with ID 'user123' creates a directory under their profile.
+     * @deny (update) User with ID 'user123' tries to update a directory under 'user456' profile.
+     * @principle Enforces document ownership.
+     */
+    match /users/{userId}/directories/{directoryId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    /**
+     * @description Enforces ownership for received documents under a user.
+     * @path /users/{userId}/documents_received/{documentId}
+     * @allow (create) User with ID 'user123' creates a received document under their profile.
+     * @deny (update) User with ID 'user123' tries to update a received document under 'user456' profile.
+     * @principle Enforces document ownership.
+     */
+    match /users/{userId}/documents_received/{documentId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    /**
+     * @description Enforces ownership for in treatment documents under a user.
+     * @path /users/{userId}/documents_in_treatment/{documentId}
+     * @allow (create) User with ID 'user123' creates a in treatment document under their profile.
+     * @deny (update) User with ID 'user123' tries to update a in treatment document under 'user456' profile.
+     * @principle Enforces document ownership.
+     */
+    match /users/{userId}/documents_in_treatment/{documentId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    /**
+     * @description Enforces ownership for completed documents under a user.
+     * @path /users/{userId}/documents_completed/{documentId}
+     * @allow (create) User with ID 'user123' creates a completed document under their profile.
+     * @deny (update) User with ID 'user123' tries to update a completed document under 'user456' profile.
+     * @principle Enforces document ownership.
+     */
+    match /users/{userId}/documents_completed/{documentId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    /**
+     * @description Enforces ownership for archived documents under a user.
+     * @path /users/{userId}/documents_archived/{documentId}
+     * @allow (create) User with ID 'user123' creates a archived document under their profile.
+     * @deny (update) User with ID 'user123' tries to update a archived document under 'user456' profile.
+     * @principle Enforces document ownership.
+     */
+    match /users/{userId}/documents_archived/{documentId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    /**
+     * @description Enforces ownership for action history under a user.
+     * @path /users/{userId}/action_history/{actionHistoryId}
+     * @allow (create) User with ID 'user123' creates an action history entry under their profile.
+     * @deny (update) User with ID 'user123' tries to update an action history entry under 'user456' profile.
+     * @principle Enforces document ownership.
+     */
+    match /users/{userId}/action_history/{actionHistoryId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    /**
+     * @description Enforces ownership for notifications under a user.
+     * @path /users/{userId}/notifications/{notificationId}
+     * @allow (create) User with ID 'user123' creates a notification under their profile.
+     * @deny (update) User with ID 'user123' tries to update a notification under 'user456' profile.
+     * @principle Enforces document ownership.
+     */
+    match /users/{userId}/notifications/{notificationId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    /**
+     * @description Allows public read access to tags.
+     * @path /tags/{tagId}
+     * @allow (get) Any user can read a tag.
+     * @deny (create) No one can create a tag.
+     * @principle Public read, owner-only write (not implemented due to missing owner field).
+     */
+    match /tags/{tagId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Allows public read access to responsible areas.
+     * @path /responsible_areas/{responsibleAreaId}
+     * @allow (get) Any user can read a responsible area.
+     * @deny (create) No one can create a responsible area.
+     * @principle Public read, owner-only write (not implemented due to missing owner field).
+     */
+    match /responsible_areas/{responsibleAreaId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Allows public read access to profiles.
+     * @path /profiles/{profileId}
+     * @allow (get) Any user can read a profile.
+     * @deny (create) No one can create a profile.
+     * @principle Public read, owner-only write (not implemented due to missing owner field).
+     */
+    match /profiles/{profileId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

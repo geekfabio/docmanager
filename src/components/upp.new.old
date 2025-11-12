@@ -1,0 +1,163 @@
+/*'use client'
+
+import React, { useState } from 'react'
+import Uppy from '@uppy/core'
+import { Dashboard } from '@uppy/react'
+import Tus from '@uppy/tus'
+import type { UppyFile } from '@uppy/core'
+import { format } from 'date-fns'
+
+// Correct CSS imports for Uppy v5 :cite[1]
+import '@uppy/core/css/style.min.css'
+import '@uppy/dashboard/css/style.min.css'
+
+interface UppyUploaderProps {
+  onUploadComplete: (files: UppyFile[]) => void;
+  onError?: (error: Error) => void;
+}
+
+const UppyUploader: React.FC<UppyUploaderProps> = ({
+  onUploadComplete,
+  onError,
+}) => {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  const BUCKET_NAME = 'docs'
+
+  // Single Uppy instance with all configuration
+  const [uppy] = useState(() => {
+    if (typeof window === 'undefined' || !supabaseUrl || !supabaseAnonKey) {
+      return null
+    }
+
+    const uppyInstance = new Uppy({
+      autoProceed: false,
+      restrictions: {
+        maxFileSize: 10 * 1024 * 1024, // 10 MB
+        allowedFileTypes: ['.pdf', '.docx', '.jpg', '.jpeg', '.png'],
+        maxNumberOfFiles: 5,
+      },
+    })
+
+    // Configure Tus for Supabase
+    uppyInstance.use(Tus, {
+      endpoint: `${supabaseUrl}/storage/v1/upload/resumable`,
+      headers: {
+        authorization: `Bearer ${supabaseAnonKey}`,
+        apikey: supabaseAnonKey,
+      },
+      chunkSize: 6 * 1024 * 1024,
+      allowedMetaFields: [
+        'bucketName',
+        'objectName',
+        'contentType',
+        'cacheControl',
+      ],
+    })
+
+    // Event handlers
+    const handleFileAdded = (file: UppyFile) => {
+      const protocolDate = format(new Date(), 'yyyyMMdd')
+      const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`
+      const objectName = `${protocolDate}-${uniqueSuffix}-${file.name}`
+
+      uppyInstance.setFileMeta(file.id, {
+        bucketName: BUCKET_NAME,
+        objectName: objectName,
+        contentType: file.type || 'application/octet-stream',
+        cacheControl: '3600',
+      })
+    }
+
+    const handleComplete = (result: { successful: UppyFile[], failed: UppyFile[] }) => {
+      if (result.successful.length > 0) {
+        const successfulFiles = result.successful.map((file) => {
+          const publicUrl = `${supabaseUrl}/storage/v1/object/public/${file.meta?.bucketName}/${file.meta?.objectName}`
+          return {
+            ...file,
+            uploadURL: publicUrl,
+          }
+        })
+        onUploadComplete(successfulFiles)
+        // Use cancelAll instead of reset in v5 :cite[3]
+        setTimeout(() => uppyInstance.cancelAll(), 1500)
+      }
+
+      if (result.failed.length > 0) {
+        console.error('Upload failed for files:', result.failed)
+        result.failed.forEach((file) => {
+          if (file.error) {
+            onError?.(new Error(`Upload failed for ${file.name}: ${file.error}`))
+          }
+        })
+      }
+    }
+
+    const handleUploadError = (file: UppyFile | undefined, error: Error) => {
+      const fileName = file ? file.name : 'unknown file'
+      console.error(`Upload error for ${fileName}:`, error)
+      onError?.(new Error(`Upload failed for ${fileName}: ${error.message}`))
+    }
+
+    const handleRestrictionFailed = (file: UppyFile, error: Error) => {
+      const errorMsg = `File ${file.name} cannot be added: ${error.message}`
+      console.warn(errorMsg)
+      // Consider using a toast notification instead of alert
+      alert(errorMsg)
+    }
+
+    // Register event listeners
+    uppyInstance.on('file-added', handleFileAdded)
+    uppyInstance.on('complete', handleComplete)
+    uppyInstance.on('upload-error', handleUploadError)
+    uppyInstance.on('restriction-failed', handleRestrictionFailed)
+
+    return uppyInstance
+  })
+
+  // Configuration checks
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return (
+      <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-800">
+        <strong>Configuration Error:</strong> Supabase environment variables not found.
+      </div>
+    )
+  }
+
+  if (!uppy) {
+    return (
+      <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-blue-800">
+        Loading uploader...
+      </div>
+    )
+  }
+
+  return (
+    <div className="uppy-container">
+      <Dashboard
+        uppy={uppy}
+        proudlyDisplayPoweredByUppy={false}
+        theme="light"
+        note="Supported files: PDF, DOCX, JPG, PNG. Max size: 10MB. Max 5 files."
+        height={400}
+        width="100%"
+        showRemoveButtonAfterComplete={true}
+        showProgressDetails={true}
+        hideUploadButton={false}
+        hideCancelButton={false}
+        locale={{
+          strings: {
+            dropPasteFiles: 'Drag and drop files here or %{browse}',
+    
+            youCanOnlyUploadFileTypes: 'You can only upload: %{types}',
+            exceedsSize: 'This file exceeds maximum allowed size of %{size}',
+            youCanOnlyUploadX: 'You can only upload %{smart_count} file',
+            youCanOnlyUploadXPlural: 'You can only upload %{smart_count} files',
+          }
+        }}
+      />
+    </div>
+  )
+}
+
+export default UppyUploader */
